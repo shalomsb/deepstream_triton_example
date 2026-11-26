@@ -1,0 +1,20 @@
+# nvinfer configuration — Depth Anything V2: a DENSE model (one value per pixel).
+# There is nothing to "parse" into boxes, so nvinfer only runs the model and
+# attaches the raw output tensor; the Python probe turns it into colours.
+# Prepare:  ./docker/launch.sh -m depth
+
+property:
+  gpu-id: 0
+  onnx-file: /workspace/models/depth_anything_v2/depth_anything_v2.onnx
+  model-engine-file: /workspace/models/depth_anything_v2/depth_anything_v2.onnx_b1_gpu0_fp16.engine
+  network-mode: 2                    # FP16 (if you see noise/NaN, try 0 = FP32)
+  batch-size: 1
+
+  # The ONNX expects RGB 0..1 and does the ImageNet mean/std itself.
+  net-scale-factor: 0.00392156862745098
+  model-color-format: 0
+  maintain-aspect-ratio: 0           # 1280x720 -> 924x518 is (almost) the same 16:9 shape
+
+  network-type: 100                  # "other": no detector/classifier postprocessing
+  output-tensor-meta: 1              # attach "depth" [1, H, W] to every frame
+  gie-unique-id: 1

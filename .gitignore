@@ -1,0 +1,25 @@
+# --- generated models: ONNX is reproducible, engines are machine-specific ---
+models/*
+!models/README.md
+*.onnx
+*.onnx.data
+*.engine
+*.plan
+*.pt
+*.pth
+*.safetensors
+triton/model_repo/sam3_preprocess/1/tokenizer.json
+
+# --- outputs ---
+out/
+*.mp4
+*.h264
+
+# --- builds ---
+*.so
+*.o
+parsers/test/test_det6
+__pycache__/
+*.pyc
+.venv/
+venv/

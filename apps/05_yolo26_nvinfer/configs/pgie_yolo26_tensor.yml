@@ -1,0 +1,19 @@
+# Same YOLO26 engine, but nvinfer does NOT parse: it only attaches the raw
+# output tensor (network-type 100 + output-tensor-meta 1). app_python_parser.py
+# turns the tensor into objects in Python. Used to SEE the bInferDone problem.
+
+property:
+  gpu-id: 0
+  onnx-file: /workspace/models/yolo26/yolo26s.onnx
+  model-engine-file: /workspace/models/yolo26/yolo26s.onnx_b1_gpu0_fp16.engine
+  network-mode: 2
+  batch-size: 1
+  infer-dims: 3;640;640
+  net-scale-factor: 0.00392156862745098
+  model-color-format: 0
+  maintain-aspect-ratio: 1
+  symmetric-padding: 1
+  gie-unique-id: 1
+
+  network-type: 100          # "other": run the model, skip all postprocessing
+  output-tensor-meta: 1      # attach the raw output tensors to each frame

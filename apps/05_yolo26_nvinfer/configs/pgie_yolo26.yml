@@ -1,0 +1,33 @@
+# nvinfer configuration — YOLO26 (Ultralytics), NMS-free head, det6 C++ parser.
+# Prepare the model first:  ./docker/launch.sh -m parsers yolo26
+# (other size? YOLO26_SIZE=m ./docker/launch.sh -m yolo26, then change "yolo26s" below)
+
+property:
+  gpu-id: 0
+  onnx-file: /workspace/models/yolo26/yolo26s.onnx
+  model-engine-file: /workspace/models/yolo26/yolo26s.onnx_b1_gpu0_fp16.engine
+  labelfile-path: /workspace/models/yolo26/labels.txt
+  network-mode: 2                 # FP16
+  batch-size: 1                   # Flow.infer() sets it to the number of sources
+
+  # The ONNX was exported with dynamic batch AND dynamic H/W. TensorRT needs
+  # concrete sizes to build the engine -> tell it the input we will feed:
+  infer-dims: 3;640;640
+
+  # ---- preprocessing = how Ultralytics trained it ---------------------------
+  net-scale-factor: 0.00392156862745098   # 1/255
+  model-color-format: 0                   # RGB
+  maintain-aspect-ratio: 1                # letterbox, don't squash
+  symmetric-padding: 1                    # pad on both sides (centered), like Ultralytics
+  # DeepStream remembers the scale + padding and undoes them for every box.
+
+  # ---- postprocessing -------------------------------------------------------
+  num-detected-classes: 80
+  cluster-mode: 4                         # NONE: the one-to-one head already removed duplicates
+  parse-bbox-func-name: NvDsInferParseDet6
+  custom-lib-path: /workspace/parsers/libnvds_det6_parser.so
+  gie-unique-id: 1
+
+class-attrs-all:
+  pre-cluster-threshold: 0.25             # the parser applies this per class
+  topk: 300

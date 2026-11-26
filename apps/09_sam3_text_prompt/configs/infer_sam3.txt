@@ -1,0 +1,42 @@
+# nvinferserver configuration — SAM3 (1008x1008) through the "sam3_ensemble".
+# Raw tensors out (masks/boxes/scores): the lesson-09 probe paints them.
+# Prepare:  HF_TOKEN=hf_... ./docker/launch.sh -m sam3
+
+infer_config {
+  unique_id: 1
+  gpu_ids: [0]
+  max_batch_size: 1                    # the SAM3 engines are built for batch 1 -> one stream
+
+  backend {
+    triton {
+      model_name: "sam3_ensemble"
+      version: -1
+      model_repo {
+        root: "/workspace/triton/model_repo"
+        strict_model_config: true
+        log_level: 1
+        # SAM3 moves big feature maps between steps: give Triton room
+        pinned_memory_pool_byte_size: 2147483648
+        cuda_device_memory { device: 0, memory_pool_byte_size: 2147483648 }
+      }
+    }
+    output_mem_type: MEMORY_TYPE_CPU
+  }
+
+  preprocess {
+    network_format: IMAGE_FORMAT_RGB
+    tensor_order: TENSOR_ORDER_NHWC    # the Python step wants [H, W, 3] uint8
+    maintain_aspect_ratio: 0
+    frame_scaling_filter: 1
+    normalize { scale_factor: 1.0 }    # keep 0..255: the Python step does resize + [-1, 1]
+  }
+
+  postprocess { other {} }             # no parsing: attach raw tensors
+}
+
+input_control {
+  process_mode: PROCESS_MODE_FULL_FRAME
+  interval: 0                          # SAM3 is heavy: try interval 1-2 on smaller GPUs
+}
+
+output_control { output_tensor_meta: true }

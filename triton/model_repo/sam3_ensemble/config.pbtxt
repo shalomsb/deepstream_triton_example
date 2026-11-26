@@ -1,0 +1,67 @@
+# SAM3 as ONE model for DeepStream:  frame [720,1280,3] uint8  ->  masks, boxes, scores
+#
+#  original_image ─▶ sam3_preprocess ─┬─ pixel_values ─▶ sam3_vision_encoder ─▶ fpn_* ─┐
+#                    (prompt file)    └─ text_features, text_mask, boxes ──────────────┴▶ sam3_decoder
+#                                                                                          │
+#                                     masks, boxes, scores ◀── sam3_postprocess ◀──────────┘
+name: "sam3_ensemble"
+platform: "ensemble"
+max_batch_size: 1
+
+input  [ { name: "original_image" data_type: TYPE_UINT8 dims: [ 720, 1280, 3 ] } ]
+output [
+  { name: "masks"  data_type: TYPE_FP32 dims: [ -1, 288, 288 ] },
+  { name: "boxes"  data_type: TYPE_FP32 dims: [ -1, 4 ] },
+  { name: "scores" data_type: TYPE_FP32 dims: [ -1 ] }
+]
+
+ensemble_scheduling {
+  step [
+    {
+      model_name: "sam3_preprocess"
+      model_version: -1
+      input_map  { key: "original_image"     value: "original_image" }
+      output_map { key: "pixel_values"       value: "pixel_values" }
+      output_map { key: "text_features"      value: "text_features" }
+      output_map { key: "text_mask"          value: "text_mask" }
+      output_map { key: "input_boxes"        value: "input_boxes" }
+      output_map { key: "input_boxes_labels" value: "input_boxes_labels" }
+    },
+    {
+      model_name: "sam3_vision_encoder"
+      model_version: -1
+      input_map  { key: "images"     value: "pixel_values" }
+      output_map { key: "fpn_feat_0" value: "fpn_feat_0" }
+      output_map { key: "fpn_feat_1" value: "fpn_feat_1" }
+      output_map { key: "fpn_feat_2" value: "fpn_feat_2" }
+      output_map { key: "fpn_pos_2"  value: "fpn_pos_2" }
+    },
+    {
+      model_name: "sam3_decoder"
+      model_version: -1
+      input_map  { key: "fpn_feat_0"         value: "fpn_feat_0" }
+      input_map  { key: "fpn_feat_1"         value: "fpn_feat_1" }
+      input_map  { key: "fpn_feat_2"         value: "fpn_feat_2" }
+      input_map  { key: "fpn_pos_2"          value: "fpn_pos_2" }
+      input_map  { key: "text_features"      value: "text_features" }
+      input_map  { key: "text_mask"          value: "text_mask" }
+      input_map  { key: "input_boxes"        value: "input_boxes" }
+      input_map  { key: "input_boxes_labels" value: "input_boxes_labels" }
+      output_map { key: "pred_masks"         value: "pred_masks" }
+      output_map { key: "pred_boxes"         value: "pred_boxes" }
+      output_map { key: "pred_logits"        value: "pred_logits" }
+      output_map { key: "presence_logits"    value: "presence_logits" }
+    },
+    {
+      model_name: "sam3_postprocess"
+      model_version: -1
+      input_map  { key: "pred_masks"      value: "pred_masks" }
+      input_map  { key: "pred_boxes"      value: "pred_boxes" }
+      input_map  { key: "pred_logits"     value: "pred_logits" }
+      input_map  { key: "presence_logits" value: "presence_logits" }
+      output_map { key: "masks"  value: "masks" }
+      output_map { key: "boxes"  value: "boxes" }
+      output_map { key: "scores" value: "scores" }
+    }
+  ]
+}

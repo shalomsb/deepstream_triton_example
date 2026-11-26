@@ -1,0 +1,13 @@
+# Lesson dependencies, installed into the image's system Python 3.12.
+# (torch/torchvision are installed separately in the Dockerfile from the CUDA index.)
+#
+# Heavy, export-only packages (ultralytics, rfdetr, transformers, ...) are NOT
+# here: docker/scripts/* install them on demand inside the throw-away `-m`
+# container, so they can never break the runtime image.
+
+pyyaml          # configs + pyservicemaker's YAML source lists
+numpy           # host-side tensor math in probes
+onnx            # inspect / verify exported models (docker/scripts/onnx_info.py)
+onnxruntime     # CPU sanity-check of exported models
+tokenizers      # lesson 09: SAM3 text-prompt tokenizer (Triton Python backend)
+huggingface_hub # lesson 08/09: model downloads

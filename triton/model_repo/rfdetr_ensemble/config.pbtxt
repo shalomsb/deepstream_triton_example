@@ -1,0 +1,38 @@
+# The ensemble DeepStream talks to. It looks like ONE model:
+#   images [3,576,576] (0..1)  ->  det6 [300,6]
+#
+#   images ─▶ rfdetr_preprocess ─▶ input ─▶ rfdetr (TRT) ─▶ dets, labels ─▶ rfdetr_postprocess ─▶ det6
+#
+# input_map / output_map wire step tensors together: key = the STEP's tensor
+# name, value = the ensemble-wide name (a "wire"). Same value = connected.
+name: "rfdetr_ensemble"
+platform: "ensemble"
+max_batch_size: 8
+
+input  [ { name: "images" data_type: TYPE_FP32 dims: [ 3, 576, 576 ] } ]
+output [ { name: "det6"   data_type: TYPE_FP32 dims: [ 300, 6 ] } ]
+
+ensemble_scheduling {
+  step [
+    {
+      model_name: "rfdetr_preprocess"
+      model_version: -1
+      input_map  { key: "images" value: "images" }
+      output_map { key: "input"  value: "normalized" }
+    },
+    {
+      model_name: "rfdetr"
+      model_version: -1
+      input_map  { key: "input"  value: "normalized" }
+      output_map { key: "dets"   value: "raw_boxes" }
+      output_map { key: "labels" value: "raw_logits" }
+    },
+    {
+      model_name: "rfdetr_postprocess"
+      model_version: -1
+      input_map  { key: "dets"   value: "raw_boxes" }
+      input_map  { key: "labels" value: "raw_logits" }
+      output_map { key: "det6"   value: "det6" }
+    }
+  ]
+}

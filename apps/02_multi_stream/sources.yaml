@@ -1,0 +1,24 @@
+# A pyservicemaker source list (read by pyservicemaker.SourceConfig).
+# Flow.batch_capture("sources.yaml") creates one nvurisrcbin per entry.
+#
+#   sensor-id    becomes the element name -> must be unique, letters/digits/_ only
+#   sensor-name  human-readable label (shows up in messages / analytics)
+#   uri          file://, rtsp://, http(s)://
+#
+# Use it:  ./docker/launch.sh -r apps/02_multi_stream/app.py --sources apps/02_multi_stream/sources.yaml
+
+source-list:
+  - uri: file:///opt/nvidia/deepstream/deepstream/samples/streams/sample_1080p_h264.mp4
+    sensor-id: cam_entrance
+    sensor-name: Entrance
+  - uri: file:///opt/nvidia/deepstream/deepstream/samples/streams/sample_720p.mp4
+    sensor-id: cam_parking
+    sensor-name: Parking
+  # - uri: rtsp://user:password@192.168.1.50:554/stream1
+  #   sensor-id: cam_gate
+  #   sensor-name: Gate
+
+# Optional: properties applied to every source element
+source-config:
+  properties:
+    file-loop: false

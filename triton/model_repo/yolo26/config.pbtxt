@@ -1,0 +1,20 @@
+# YOLO26 (TensorRT plan) — served directly, no ensemble needed:
+# nvinferserver does the preprocessing (letterbox + 1/255) and the det6 parser
+# reads output0 as-is. Built by:  ./docker/launch.sh -m yolo26
+name: "yolo26"
+platform: "tensorrt_plan"
+max_batch_size: 8            # matches the trtexec profile (batch 1..8)
+
+input [
+  { name: "images"  data_type: TYPE_FP32  dims: [ 3, 640, 640 ] }
+]
+output [
+  { name: "output0" data_type: TYPE_FP32  dims: [ 300, 6 ] }   # det6: x1,y1,x2,y2,score,class
+]
+
+instance_group [ { count: 1  kind: KIND_GPU  gpus: [ 0 ] } ]
+
+# Triton-side batching: requests that arrive close together are merged.
+# (In-process with DeepStream the batch is already formed by nvstreammux;
+#  this matters when several clients hit a standalone server — ./docker/launch.sh -s yolo26.)
+dynamic_batching { max_queue_delay_microseconds: 100 }

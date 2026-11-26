@@ -1,0 +1,48 @@
+# nvinferserver configuration — YOLO26 served by Triton IN-PROCESS (C API).
+#
+# Format: protobuf text (nvdsinferserver_config.proto), NOT the nvinfer YAML/INI.
+# Compare with apps/05_yolo26_nvinfer/configs/pgie_yolo26.yml: same knobs, new names.
+
+infer_config {
+  unique_id: 1                       # = gie-unique-id
+  gpu_ids: [0]
+  max_batch_size: 8                  # <= the plan's max batch; Flow.infer() passes the real one
+
+  backend {
+    triton {
+      model_name: "yolo26"           # folder name in triton/model_repo/
+      version: -1                    # newest version folder (1/)
+      model_repo {
+        root: "/workspace/triton/model_repo"
+        strict_model_config: true    # config.pbtxt must describe the plan exactly
+        log_level: 1                 # 0..3 — raise to debug model loading
+      }
+    }
+    output_mem_type: MEMORY_TYPE_CPU # the C++ parser reads host memory
+  }
+
+  preprocess {                       # done by nvinferserver on the GPU, before Triton
+    network_format: IMAGE_FORMAT_RGB
+    tensor_order: TENSOR_ORDER_LINEAR    # NCHW
+    maintain_aspect_ratio: 1             # letterbox ...
+    symmetric_padding: 1                 # ... centred, like Ultralytics
+    frame_scaling_filter: 1
+    normalize { scale_factor: 0.00392156862745098 }   # 1/255
+  }
+
+  postprocess {
+    labelfile_path: "/workspace/models/yolo26/labels.txt"
+    detection {
+      num_detected_classes: 80
+      custom_parse_bbox_func: "NvDsInferParseDet6"
+      simple_cluster { threshold: 0.25 }  # threshold only, no box merging (= nvinfer cluster-mode 4)
+    }
+  }
+
+  custom_lib { path: "/workspace/parsers/libnvds_det6_parser.so" }
+}
+
+input_control {
+  process_mode: PROCESS_MODE_FULL_FRAME
+  interval: 0
+}

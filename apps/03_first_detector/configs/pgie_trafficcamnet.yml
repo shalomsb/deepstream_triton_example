@@ -1,0 +1,35 @@
+# nvinfer configuration — TrafficCamNet (ResNet-18, 4 classes, ships with DeepStream)
+#
+# nvinfer YAML rules: the main section MUST be called `property:`, keys use dashes,
+# one space after the colon. Every key below is documented in docs/nvinfer_cheatsheet.md.
+
+property:
+  gpu-id: 0
+
+  # ---- the model ------------------------------------------------------------
+  # ONNX in, TensorRT engine out. The FIRST run builds the engine (~1 min) and
+  # saves it next to the ONNX as <onnx>_b<batch>_gpu<id>_<precision>.engine.
+  # Later runs load model-engine-file directly. If the name does not match
+  # (e.g. you run 4 streams -> batch 4), nvinfer just builds a new one.
+  onnx-file: /workspace/models/trafficcamnet/resnet18_trafficcamnet_pruned.onnx
+  model-engine-file: /workspace/models/trafficcamnet/resnet18_trafficcamnet_pruned.onnx_b1_gpu0_fp16.engine
+  labelfile-path: /workspace/models/trafficcamnet/labels.txt
+  network-mode: 2              # 0=FP32  1=INT8  2=FP16
+  batch-size: 1                # Flow.infer() overrides this with the number of sources
+
+  # ---- preprocessing: what nvinfer does to every frame before the model -----
+  #   y = net-scale-factor * (x - offsets)      x = pixel in [0..255]
+  net-scale-factor: 0.00392156862745098        # 1/255 -> [0..1]
+  model-color-format: 0                        # 0=RGB 1=BGR 2=GRAY
+  # (no infer-dims: this ONNX has a fixed input of 3x544x960)
+
+  # ---- postprocessing: raw tensors -> boxes ------------------------------------
+  num-detected-classes: 4      # car, bicycle, person, road_sign
+  cluster-mode: 2              # 1=DBSCAN 2=NMS 3=DBSCAN+NMS 4=none (model already did NMS)
+  gie-unique-id: 1             # who produced these objects (matters with several models)
+  interval: 0                  # run every frame; 2 = infer 1 frame, skip 2
+
+class-attrs-all:
+  pre-cluster-threshold: 0.2   # confidence threshold BEFORE clustering
+  nms-iou-threshold: 0.5
+  topk: 20                     # keep at most 20 boxes per class per frame

@@ -1,0 +1,48 @@
+# nvinferserver configuration — RF-DETR Medium through a Triton ENSEMBLE.
+#
+# DeepStream sees ONE model ("rfdetr_ensemble": images -> det6). Inside Triton:
+#   rfdetr_preprocess (Python) -> rfdetr (TensorRT) -> rfdetr_postprocess (Python)
+# Prepare:  ./docker/launch.sh -m parsers rfdetr
+
+infer_config {
+  unique_id: 1
+  gpu_ids: [0]
+  max_batch_size: 8
+
+  backend {
+    triton {
+      model_name: "rfdetr_ensemble"
+      version: -1
+      model_repo {
+        root: "/workspace/triton/model_repo"
+        strict_model_config: true
+        log_level: 1
+      }
+    }
+    output_mem_type: MEMORY_TYPE_CPU
+  }
+
+  preprocess {
+    network_format: IMAGE_FORMAT_RGB
+    tensor_order: TENSOR_ORDER_LINEAR
+    maintain_aspect_ratio: 0          # RF-DETR is trained on a plain square resize
+    frame_scaling_filter: 1
+    normalize { scale_factor: 0.00392156862745098 }   # 1/255 here; mean/std per channel in Python
+  }
+
+  postprocess {
+    labelfile_path: "/workspace/apps/07_rfdetr_triton_ensemble/configs/labels_coco91.txt"
+    detection {
+      num_detected_classes: 91        # COCO-91 ids (1 = person), with "N/A" gaps
+      custom_parse_bbox_func: "NvDsInferParseDet6"   # the SAME parser as YOLO26
+      simple_cluster { threshold: 0.5 }
+    }
+  }
+
+  custom_lib { path: "/workspace/parsers/libnvds_det6_parser.so" }
+}
+
+input_control {
+  process_mode: PROCESS_MODE_FULL_FRAME
+  interval: 0
+}

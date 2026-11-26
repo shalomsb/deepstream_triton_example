@@ -1,0 +1,47 @@
+# nvinferserver configuration — the SAME model, served by a SEPARATE Triton
+# server over gRPC. Start the server first, in another terminal:
+#     ./docker/launch.sh -s yolo26
+# Only the backend block differs from infer_yolo26.txt.
+
+infer_config {
+  unique_id: 1
+  gpu_ids: [0]
+  max_batch_size: 8
+
+  backend {
+    triton {
+      model_name: "yolo26"
+      version: -1
+      grpc {
+        url: "localhost:8001"
+        enable_cuda_buffer_sharing: true   # same machine: pass GPU buffers by handle, no copy
+      }
+    }
+    output_mem_type: MEMORY_TYPE_CPU
+  }
+
+  preprocess {
+    network_format: IMAGE_FORMAT_RGB
+    tensor_order: TENSOR_ORDER_LINEAR
+    maintain_aspect_ratio: 1
+    symmetric_padding: 1
+    frame_scaling_filter: 1
+    normalize { scale_factor: 0.00392156862745098 }
+  }
+
+  postprocess {
+    labelfile_path: "/workspace/models/yolo26/labels.txt"
+    detection {
+      num_detected_classes: 80
+      custom_parse_bbox_func: "NvDsInferParseDet6"
+      simple_cluster { threshold: 0.25 }
+    }
+  }
+
+  custom_lib { path: "/workspace/parsers/libnvds_det6_parser.so" }
+}
+
+input_control {
+  process_mode: PROCESS_MODE_FULL_FRAME
+  interval: 0
+}

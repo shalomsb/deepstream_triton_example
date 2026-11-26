@@ -1,0 +1,20 @@
+# SAM3 step 4: score = sigmoid(logit) * sigmoid(presence), keep score > threshold (see 1/model.py)
+name: "sam3_postprocess"
+backend: "python"
+max_batch_size: 1
+input [
+  { name: "pred_masks"      data_type: TYPE_FP32 dims: [ 200, 288, 288 ] },
+  { name: "pred_boxes"      data_type: TYPE_FP32 dims: [ 200, 4 ] },
+  { name: "pred_logits"     data_type: TYPE_FP32 dims: [ 200 ] },
+  { name: "presence_logits" data_type: TYPE_FP32 dims: [ 1 ] }
+]
+output [
+  { name: "masks"  data_type: TYPE_FP32 dims: [ -1, 288, 288 ] },   # K kept instances (logits)
+  { name: "boxes"  data_type: TYPE_FP32 dims: [ -1, 4 ] },          # normalised x1,y1,x2,y2
+  { name: "scores" data_type: TYPE_FP32 dims: [ -1 ] }
+]
+instance_group [ { count: 1  kind: KIND_GPU } ]
+parameters: [
+  { key: "FORCE_CPU_ONLY_INPUT_TENSORS"  value: { string_value: "no" } },
+  { key: "FORCE_CPU_ONLY_OUTPUT_TENSORS" value: { string_value: "no" } }
+]

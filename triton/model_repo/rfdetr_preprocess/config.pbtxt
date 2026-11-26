@@ -1,0 +1,16 @@
+# Python step 1/2: ImageNet normalisation on the GPU (see 1/model.py)
+name: "rfdetr_preprocess"
+backend: "python"
+max_batch_size: 8
+
+input  [ { name: "images" data_type: TYPE_FP32 dims: [ 3, 576, 576 ] } ]
+output [ { name: "input"  data_type: TYPE_FP32 dims: [ 3, 576, 576 ] } ]
+
+instance_group [ { count: 1  kind: KIND_GPU  gpus: [ 0 ] } ]
+
+# Keep tensors in GPU memory between ensemble steps (DLPack zero-copy).
+# Without these two lines the Python backend copies every tensor to the CPU.
+parameters: [
+  { key: "FORCE_CPU_ONLY_INPUT_TENSORS"  value: { string_value: "no" } },
+  { key: "FORCE_CPU_ONLY_OUTPUT_TENSORS" value: { string_value: "no" } }
+]
