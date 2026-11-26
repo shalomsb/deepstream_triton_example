@@ -11,8 +11,8 @@ PyTorch checkpoint ──export──▶ ONNX ──TensorRT builder──▶ en
 
 | Model | Export script | ONNX | Engine | Who builds the engine |
 |---|---|---|---|---|
-| YOLO26 | `export_yolo26.sh` | `models/yolo26/yolo26s.onnx` | `models/yolo26/*.engine` (05) / `triton/model_repo/yolo26/1/model.plan` (06) | nvinfer on first run / `trtexec` |
-| RF-DETR | `export_rfdetr.sh` | `models/rfdetr/rfdetr_medium.onnx` | `triton/model_repo/rfdetr/1/model.plan` | `trtexec` |
+| YOLO26 | `export_yolo26.sh` | `models/yolo26/yolo26.onnx` (26x) | `models/yolo26/*.engine` (05) / `triton/model_repo/yolo26/1/model.plan` (06) | nvinfer on first run / `trtexec` |
+| RF-DETR | `export_rfdetr.sh` | `models/rfdetr/rfdetr_large.onnx` | `triton/model_repo/rfdetr/1/model.plan` | `trtexec` |
 | Depth Anything V2 | `export_depth_anything.sh` | `models/depth_anything_v2/depth_anything_v2.onnx` | `models/depth_anything_v2/*.engine` | nvinfer on first run |
 | SAM3 | `setup_sam3.sh` | (temporary) | `triton/model_repo/sam3_*/1/*.plan` | `trtexec` |
 

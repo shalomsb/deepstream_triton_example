@@ -13,7 +13,7 @@
 ## Run it
 
 ```bash
-./docker/launch.sh -m parsers rfdetr                         # once: export RF-DETR Medium + build plan
+./docker/launch.sh -m parsers rfdetr                         # once: export RF-DETR Large + build plan
 ./docker/launch.sh -r apps/07_rfdetr_triton_ensemble/app.py
 python3 triton/tests/test_python_models.py                   # unit tests (CPU, no Triton)
 ```
@@ -21,13 +21,13 @@ python3 triton/tests/test_python_models.py                   # unit tests (CPU, 
 ## What is running
 
 ```
-nvinferserver: resize 1280x720 -> 576x576 (plain resize), x/255, NCHW
-     │ images [B,3,576,576]
+nvinferserver: resize 1280x720 -> 704x704 (plain resize), x/255, NCHW
+     │ images [B,3,704,704]
      ▼
 ┌───────────────────────────────── Triton: rfdetr_ensemble ─────────────────────────────────┐
 │  rfdetr_preprocess (Python, GPU)   (x - mean) / std   per channel   ─▶ input              │
 │  rfdetr (TensorRT FP16)            ─▶ dets [B,300,4] cxcywh 0..1, labels [B,300,91] logits │
-│  rfdetr_postprocess (Python, GPU)  sigmoid · top-300 over 300x91 · cxcywh -> xyxy * 576   │
+│  rfdetr_postprocess (Python, GPU)  sigmoid · top-300 over 300x91 · cxcywh -> xyxy * 704   │
 └───────────────────────────────────────────────────────────────────────────────── det6 ────┘
      ▼
 NvDsInferParseDet6 (same .so as YOLO26) ─▶ objects + bInferDone ─▶ nvtracker ─▶ OSD
@@ -62,7 +62,7 @@ parameters: [ { key: "FORCE_CPU_ONLY_INPUT_TENSORS"  value: { string_value: "no"
 
 Without them every step round-trips through CPU memory. That's the most common "my ensemble is slow" bug.
 
-**Testable by design:** each `model.py` keeps its maths in a pure function (`decode()`, `normalize()`). Only the `TritonPythonModel` class touches `pb_utils`. [`triton/tests/test_python_models.py`](../../triton/tests/test_python_models.py) imports those functions directly. While building this lesson, the same functions were checked against `RFDETRMedium().predict()` through onnxruntime: identical classes and scores, boxes within 4 px.
+**Testable by design:** each `model.py` keeps its maths in a pure function (`decode()`, `normalize()`). Only the `TritonPythonModel` class touches `pb_utils`. [`triton/tests/test_python_models.py`](../../triton/tests/test_python_models.py) imports those functions directly. While building this lesson, the same functions were checked against `RFDETRLarge().predict()` through onnxruntime: identical classes and scores, boxes within 4 px.
 
 ## Deep dive
 
@@ -84,6 +84,6 @@ Without them every step round-trips through CPU memory. That's the most common "
 ## Jetson notes
 
 - **The Triton Python backend on Jetson only receives CPU tensors** (no GPU tensors; field-verified on Orin). This ensemble still runs there because the code follows the tensor's device, but every step copies. For Jetson, do exercise 3.
-- Use `RFDETRNano`/`Small` on Orin Nano/NX (then update the dims, see [`export_rfdetr.sh`](../../docker/scripts/export_rfdetr.sh)).
+- RF-DETR Large (704²) is heavy for Orin Nano/NX: use `RFDETRNano`/`Small` there (then update the dims, see [`export_rfdetr.sh`](../../docker/scripts/export_rfdetr.sh)).
 
 **Next →** [08 · Depth Anything V2](../08_depth_anything/README.md)

@@ -13,21 +13,21 @@
 ## Run it
 
 ```bash
-./docker/launch.sh -m parsers yolo26                       # once: build parser + export YOLO26s
+./docker/launch.sh -m parsers yolo26                       # once: build parser + export YOLO26x
 ./docker/launch.sh -r apps/05_yolo26_nvinfer/app.py        # detector + NvDCF tracker
 ./docker/launch.sh -r apps/05_yolo26_nvinfer/app_python_parser.py   # the experiment
-YOLO26_SIZE=x ./docker/launch.sh -m yolo26                 # a bigger model (then edit the config)
+YOLO26_SIZE=s FORCE=1 ./docker/launch.sh -m yolo26         # a smaller, faster model (no config edit)
 ```
 
 ## From `.pt` to boxes
 
 ```
- yolo26s.pt ──[export_yolo26.sh: Ultralytics export(nms=False)]──▶ yolo26s.onnx
+ yolo26x.pt ──[export_yolo26.sh: Ultralytics export(nms=False)]──▶ yolo26.onnx
    (PyTorch)                                                         [B,3,H,W] -> output0 [B,300,6]
                                                                             │
                  first run of the app: nvinfer + TensorRT builder ◀─────────┘
                                                                             ▼
-                                               yolo26s.onnx_b1_gpu0_fp16.engine  (cached in models/)
+                                               yolo26.onnx_b1_gpu0_fp16.engine  (cached in models/)
 
  frame 1280x720 ─▶ nvinfer: letterbox to 640x640 (scale 0.5, pad 140 top+bottom), x/255
                ─▶ TensorRT engine ─▶ output0 [300,6] in 640x640 pixels
@@ -72,13 +72,13 @@ The reason is `bInferDone` ([lesson 04](../04_tracking/README.md#deep-dive)): on
 
 1. Compare FPS with and without the tracker (`--no-track`, `-o none`).
 2. Lower `pre-cluster-threshold` to `0.1`. What appears? Raise it to `0.5`.
-3. Export `YOLO26_SIZE=n` and `x`. Compare FPS and how many small objects each finds.
+3. Export `YOLO26_SIZE=n` (with `FORCE=1`) and compare it with the default `x`: FPS, and how many small objects each finds.
 4. In `app_python_parser.py`, print the time `handle_metadata` takes per batch. Compare with the C++ path.
 5. Read the 60 lines of the parser. What happens if you set `num-detected-classes: 10`?
 
 ## Jetson notes
 
 - Build the engine **on the Jetson** (engines aren't portable). Export the ONNX anywhere, but run nvinfer on the device.
-- Orin Nano: start with `YOLO26_SIZE=n`.
+- YOLO26x is the default for desktop GPUs. On Orin start smaller: `YOLO26_SIZE=n FORCE=1 ./docker/launch.sh -m yolo26` (Nano) or `s` (NX).
 
 **Next →** [06 · The same model through Triton](../06_yolo26_triton/README.md)

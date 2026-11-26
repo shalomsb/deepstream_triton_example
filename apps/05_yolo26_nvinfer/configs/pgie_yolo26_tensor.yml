@@ -4,8 +4,8 @@
 
 property:
   gpu-id: 0
-  onnx-file: /workspace/models/yolo26/yolo26s.onnx
-  model-engine-file: /workspace/models/yolo26/yolo26s.onnx_b1_gpu0_fp16.engine
+  onnx-file: /workspace/models/yolo26/yolo26.onnx
+  model-engine-file: /workspace/models/yolo26/yolo26.onnx_b1_gpu0_fp16.engine
   network-mode: 2
   batch-size: 1
   infer-dims: 3;640;640

@@ -112,6 +112,7 @@ deepstream-triton-academy/
 | DeepStream | **9.1** `nvcr.io/nvidia/deepstream:9.1-triton-multiarch` | **9.2** `DS_VERSION=9.2` → `ghcr.io/nvidia/deepstream:9.2-triton-multiarch` |
 | CUDA / TensorRT / Triton | 13.2 / 10.16 / 26.03 | same in 9.2 |
 | Python API | pyservicemaker (ships in the image) | |
+| Default models | YOLO26**x**, RF-DETR **Large** (704²), Depth Anything V2 Small, SAM3 (1008²) | `YOLO26_SIZE=n\|s\|m\|l`, see each lesson |
 | Platforms | x86 dGPU (Turing → Blackwell) | Jetson Orin / Thor with JetPack 7.2 (per-lesson notes) |
 
 The code uses only pyservicemaker APIs present in both 9.1 and 9.2. API details were checked against NVIDIA's open-source DeepStream 9.2 tree; see [docs/verification.md](docs/verification.md).

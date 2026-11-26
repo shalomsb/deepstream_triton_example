@@ -1,9 +1,9 @@
 """rfdetr_preprocess — Triton Python backend: ImageNet normalisation on the GPU.
 
-    in : images  [B, 3, 576, 576]  RGB float in 0..1
+    in : images  [B, 3, 704, 704]  RGB float in 0..1
          (nvinferserver already resized the frame and multiplied by 1/255 —
           see apps/07_rfdetr_triton_ensemble/configs/infer_rfdetr_ensemble.txt)
-    out: input   [B, 3, 576, 576]  (x - mean) / std, per channel
+    out: input   [B, 3, 704, 704]  (x - mean) / std, per channel
 
 Why is this step here and not in nvinferserver? nvinferserver normalises as
     y = scale_factor * (x - channel_offsets)

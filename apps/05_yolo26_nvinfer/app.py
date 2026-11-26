@@ -32,7 +32,7 @@ CONFIG = Path(__file__).parent / "configs" / "pgie_yolo26.yml"
 
 def build(args):
     require(PARSER_LIB, "build it:  ./docker/launch.sh -m parsers")
-    require(MODELS / "yolo26" / "yolo26s.onnx", "export it:  ./docker/launch.sh -m yolo26")
+    require(MODELS / "yolo26" / "yolo26.onnx", "export it:  ./docker/launch.sh -m yolo26")
 
     flow = Flow(Pipeline("lesson05-yolo26-nvinfer"))
     flow = flow.batch_capture(args.input, **mux_kwargs(args))

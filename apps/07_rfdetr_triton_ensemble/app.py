@@ -2,7 +2,7 @@
 """Lesson 07 — RF-DETR (a transformer detector) through a Triton ensemble.
 
     streams ─▶ nvstreammux ─▶ nvinferserver ─▶ nvtracker ─▶ [LabelTracks] ─▶ OSD ─▶ sink
-                              │ resize 576x576, 1/255
+                              │ resize 704x704, 1/255
                               │ Triton ensemble "rfdetr_ensemble":
                               │   rfdetr_preprocess  (Python, GPU)  ImageNet mean/std
                               │   rfdetr             (TensorRT)     dets + class logits

@@ -1,10 +1,10 @@
-# RF-DETR Medium (TensorRT plan): the raw network. Built by: ./docker/launch.sh -m rfdetr
+# RF-DETR Large (TensorRT plan): the raw network. Built by: ./docker/launch.sh -m rfdetr
 name: "rfdetr"
 platform: "tensorrt_plan"
 max_batch_size: 8
 
 input [
-  { name: "input"  data_type: TYPE_FP32  dims: [ 3, 576, 576 ] }
+  { name: "input"  data_type: TYPE_FP32  dims: [ 3, 704, 704 ] }
 ]
 output [
   { name: "dets"   data_type: TYPE_FP32  dims: [ 300, 4 ] },     # cx, cy, w, h  (0..1)

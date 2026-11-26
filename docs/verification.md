@@ -11,9 +11,9 @@ This course was written on a machine **without an NVIDIA GPU**. Everything that 
 | `bInferDone` has no Python setter (9.2) | `bindings/metadata.h`, `gstnvinferserver_meta_utils.cpp`, `gstnvinfer_meta_utils.cpp` |
 | nvinfer / nvinferserver undo letterbox for parser output | `gstnvinfer_meta_utils.cpp:76`, `gstnvinferserver_meta_utils.cpp:121` |
 | every nvinferserver config field name | `includes/nvdsinferserver_*.proto` (9.2) |
-| **YOLO26** export → `[B,300,6]` with `nms=False` (and `[B,84,8400]` without!) | Ultralytics 8.4.219, CPU export; ONNX vs PyTorch on a test image: same detections ±3 px; dynamic batch OK |
+| **YOLO26x** (default; also checked 26s) export → `[B,300,6]` with `nms=False` (and `[B,84,8400]` without!) | Ultralytics 8.4.219, CPU export; ONNX vs PyTorch on a test image: same detections within a few px; dynamic batch OK |
 | **det6 parser** | compiled against the 9.2 DeepStream headers; host unit test (thresholds, clipping, padding rows, class range, layer lookup by shape) |
-| **RF-DETR** export + ensemble maths | rfdetr 1.12.1 CPU export (`input [B,3,576,576]`, `dets`, `labels [..,91]`); our `normalize()` + onnxruntime + our `decode()` vs `RFDETRMedium.predict()`: same classes/scores, boxes ±4 px |
+| **RF-DETR Large** export + ensemble maths | rfdetr 1.12.1 CPU export (`input [B,3,704,704]`, `dets [B,300,4]`, `labels [B,300,91]`); our `normalize()` + onnxruntime + our `decode()` vs `RFDETRLarge().predict()`: same classes/scores, boxes ±3 px (Medium 576 checked too) |
 | **Depth Anything V2** export | transformers 5.24, CPU; ONNX vs torch rel. error 1.5e-5; dynamic batch; near > far semantics |
 | `paint_depth()` / `paint_masks()` | CPU tests with **strided** frames (pitch padding untouched) |
 | Triton Python steps (RF-DETR, SAM3) | `triton/tests/test_python_models.py` |

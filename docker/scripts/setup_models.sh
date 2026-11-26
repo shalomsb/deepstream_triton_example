@@ -7,7 +7,7 @@
 #  targets     what it produces                                        lessons
 #  -------     ----------------------------------------------------    -------
 #  parsers     parsers/libnvds_det6_parser.so (C++ bbox parser)         05 06 07
-#  yolo26      models/yolo26/yolo26s.onnx + triton/.../yolo26 plan      05 06
+#  yolo26      models/yolo26/yolo26.onnx (26x) + triton/.../yolo26 plan 05 06
 #  rfdetr      triton/.../rfdetr plan (+ ensemble Python steps in git)  07
 #  depth       models/depth_anything_v2/depth_anything_v2.onnx          08
 #  sam3        triton/.../sam3_* plans  (needs HF_TOKEN, gated model)   09

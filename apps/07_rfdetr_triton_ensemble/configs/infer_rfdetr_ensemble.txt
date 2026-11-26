@@ -1,4 +1,4 @@
-# nvinferserver configuration — RF-DETR Medium through a Triton ENSEMBLE.
+# nvinferserver configuration — RF-DETR Large through a Triton ENSEMBLE.
 #
 # DeepStream sees ONE model ("rfdetr_ensemble": images -> det6). Inside Triton:
 #   rfdetr_preprocess (Python) -> rfdetr (TensorRT) -> rfdetr_postprocess (Python)

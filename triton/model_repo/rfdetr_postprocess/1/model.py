@@ -15,7 +15,7 @@ on CPU there — torch follows the tensor's device.)
 
 import torch
 
-NET_SIZE = 576        # RF-DETR Medium input; boxes come back normalised to this canvas
+NET_SIZE = 704        # RF-DETR Large input; boxes come back normalised to this canvas
 NUM_SELECT = 300
 
 

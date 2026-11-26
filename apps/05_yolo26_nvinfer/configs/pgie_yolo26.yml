@@ -1,11 +1,11 @@
 # nvinfer configuration — YOLO26 (Ultralytics), NMS-free head, det6 C++ parser.
 # Prepare the model first:  ./docker/launch.sh -m parsers yolo26
-# (other size? YOLO26_SIZE=m ./docker/launch.sh -m yolo26, then change "yolo26s" below)
+# YOLO26x by default. Other size: YOLO26_SIZE=n FORCE=1 ./docker/launch.sh -m yolo26 (no edit here)
 
 property:
   gpu-id: 0
-  onnx-file: /workspace/models/yolo26/yolo26s.onnx
-  model-engine-file: /workspace/models/yolo26/yolo26s.onnx_b1_gpu0_fp16.engine
+  onnx-file: /workspace/models/yolo26/yolo26.onnx
+  model-engine-file: /workspace/models/yolo26/yolo26.onnx_b1_gpu0_fp16.engine
   labelfile-path: /workspace/models/yolo26/labels.txt
   network-mode: 2                 # FP16
   batch-size: 1                   # Flow.infer() sets it to the number of sources

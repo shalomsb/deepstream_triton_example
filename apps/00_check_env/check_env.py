@@ -109,7 +109,7 @@ check("sample video", exists(paths.SAMPLE_1080P.removeprefix("file://"), "use a 
 # models are optional until you reach the lesson that needs them
 models = [
     ("det6 parser   (05-07)", paths.PARSER_LIB, "./docker/launch.sh -m parsers"),
-    ("YOLO26 ONNX   (05)", next(paths.MODELS.glob("yolo26/yolo26*.onnx"), paths.MODELS / "yolo26/yolo26s.onnx"), "./docker/launch.sh -m yolo26"),
+    ("YOLO26 ONNX   (05)", paths.MODELS / "yolo26/yolo26.onnx", "./docker/launch.sh -m yolo26"),
     ("YOLO26 plan   (06)", paths.TRITON_REPO / "yolo26/1/model.plan", "./docker/launch.sh -m yolo26"),
     ("RF-DETR plan  (07)", paths.TRITON_REPO / "rfdetr/1/model.plan", "./docker/launch.sh -m rfdetr"),
     ("Depth ONNX    (08)", paths.MODELS / "depth_anything_v2/depth_anything_v2.onnx", "./docker/launch.sh -m depth"),
