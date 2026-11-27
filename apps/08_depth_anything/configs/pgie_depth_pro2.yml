@@ -1,0 +1,23 @@
+# nvinfer configuration — Depth Pro 2 (S or B), prebuilt TensorRT engine.
+# Prepare:  ./docker/launch.sh -m depthpro2      (all sizes + resolutions)
+#
+# There is deliberately NO onnx-file here: nvinfer would build the engine with
+# plain FP16, which turns Depth Pro 2's depth into NaN. setup_depth_pro2.sh builds
+# it with `trtexec --stronglyTyped` instead, and app.py points model-engine-file
+# (an nvinfer element property) at the size/resolution you choose:
+#     flow.infer(config, model_engine_file=".../s_384x672/depth_pro2.engine")
+
+property:
+  gpu-id: 0
+  model-engine-file: /workspace/models/depth_pro2/s_384x672/depth_pro2.engine
+  batch-size: 1                      # the graphs have a static batch of 1
+
+  # Depth Pro 2 wants RGB in [0, 1]; its normalisation is inside the graph.
+  net-scale-factor: 0.00392156862745098
+  model-color-format: 0
+  maintain-aspect-ratio: 0           # pick the resolution that matches your camera's shape:
+                                     #   384x672 for 16:9 video, 480x640 for 4:3 cameras
+
+  network-type: 100                  # raw tensors: depth [1,H,W] (metres), focal_px [1]
+  output-tensor-meta: 1
+  gie-unique-id: 1

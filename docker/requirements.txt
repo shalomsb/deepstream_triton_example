@@ -7,7 +7,8 @@
 
 pyyaml          # configs + pyservicemaker's YAML source lists
 numpy           # host-side tensor math in probes
-onnx            # inspect / verify exported models (docker/scripts/onnx_info.py)
+onnx            # inspect / verify / edit exported models (docker/scripts/*.py)
 onnxruntime     # CPU sanity-check of exported models
 tokenizers      # lesson 09: SAM3 text-prompt tokenizer (Triton Python backend)
 huggingface_hub # lesson 08/09: model downloads
+pillow          # lesson 08: standalone model tester (PNG in/out)

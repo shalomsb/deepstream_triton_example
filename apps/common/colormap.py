@@ -24,5 +24,5 @@ def turbo_lut(device) -> torch.Tensor:
 
 def colorize(values01: torch.Tensor, lut: torch.Tensor) -> torch.Tensor:
     """[H, W] float in 0..1  ->  [H, W, 3] uint8 via the LUT."""
-    idx = (values01.clamp(0, 1) * 255).long()
+    idx = (torch.nan_to_num(values01, nan=0.0).clamp(0, 1) * 255).long()   # NaN would index garbage
     return lut[idx]

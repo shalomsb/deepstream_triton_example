@@ -1,0 +1,14 @@
+# SAM2 step 3: [1,256,64,64] -> [N,256,64,64], one copy per box (see 1/model.py)
+name: "sam2_embedding_replicator"
+backend: "python"
+max_batch_size: 0
+input [
+  { name: "pix_feat"  data_type: TYPE_FP32  dims: [ 1, 256, 64, 64 ] },
+  { name: "num_boxes" data_type: TYPE_INT32 dims: [ 1 ] }
+]
+output [ { name: "image_embed" data_type: TYPE_FP32 dims: [ -1, 256, 64, 64 ] } ]
+instance_group [ { count: 1  kind: KIND_GPU  gpus: [ 0 ] } ]
+parameters: [
+  { key: "FORCE_CPU_ONLY_INPUT_TENSORS"  value: { string_value: "no" } },
+  { key: "FORCE_CPU_ONLY_OUTPUT_TENSORS" value: { string_value: "no" } }
+]

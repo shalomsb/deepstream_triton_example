@@ -74,4 +74,4 @@ Typing in the terminal updates that file. The parent process reads the keyboard 
 
 - SAM3 at 1008² is a big model: measure first, and use `interval` to segment every N-th frame on Orin. The Python steps receive CPU tensors on Jetson (lesson 07 notes).
 
-**Phase 1 complete →** back to the [course map](../../README.md#the-course)
+**Next →** [10 · Segment every detection: RF-DETR → SAM2](../10_rfdetr_sam2/README.md)

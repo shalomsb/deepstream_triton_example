@@ -1,0 +1,50 @@
+# nvinferserver configuration — SAM2 as the SECOND inference stage (lesson 10).
+#
+# It runs on the FULL frame, but it is "secondary" in the DeepStream sense: it
+# consumes the objects the primary detector (RF-DETR, unique_id 1) created.
+# A C++ custom processor packs those boxes into the model's second input.
+# Prepare:  ./docker/launch.sh -m parsers rfdetr sam2
+
+infer_config {
+  unique_id: 2                       # tensor meta from this stage carries unique_id 2
+  gpu_ids: [0]
+  max_batch_size: 1                  # one frame per request (the encoder is batch 1)
+
+  backend {
+    triton {
+      model_name: "sam2_ensemble"
+      version: -1
+      model_repo {
+        root: "/workspace/triton/model_repo"
+        strict_model_config: true
+        log_level: 1
+        pinned_memory_pool_byte_size: 268435456
+        cuda_device_memory { device: 0, memory_pool_byte_size: 536870912 }
+      }
+    }
+    output_mem_type: MEMORY_TYPE_CPU
+  }
+
+  preprocess {
+    tensor_name: "original_image"    # the IMAGE input; every other input is an "extra input"
+    network_format: IMAGE_FORMAT_RGB
+    tensor_order: TENSOR_ORDER_LINEAR
+    maintain_aspect_ratio: 0
+    frame_scaling_filter: 1
+    normalize { scale_factor: 1.0 }  # uint8 0..255: sam2_preprocess resizes + normalises itself
+  }
+
+  postprocess { other {} }           # no parsing: masks go out as tensor meta
+
+  # The hook that fills input_box from NvDsObjectMeta before each request.
+  # (custom_process_funcion is NVIDIA's spelling of the field name.)
+  extra { custom_process_funcion: "CreateInferServerCustomProcess" }
+  custom_lib { path: "/workspace/parsers/libnvds_sam2_boxes.so" }
+}
+
+input_control {
+  process_mode: PROCESS_MODE_FULL_FRAME
+  interval: 0
+}
+
+output_control { output_tensor_meta: true }

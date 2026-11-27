@@ -113,6 +113,10 @@ models = [
     ("YOLO26 plan   (06)", paths.TRITON_REPO / "yolo26/1/model.plan", "./docker/launch.sh -m yolo26"),
     ("RF-DETR plan  (07)", paths.TRITON_REPO / "rfdetr/1/model.plan", "./docker/launch.sh -m rfdetr"),
     ("Depth ONNX    (08)", paths.MODELS / "depth_anything_v2/depth_anything_v2.onnx", "./docker/launch.sh -m depth"),
+    ("Depth Pro     (08)", paths.MODELS / "depth_pro/onnx/depth_pro.onnx", "./docker/launch.sh -m depthpro"),
+    ("Depth Pro 2 S (08)", paths.MODELS / "depth_pro2/s_384x672/depth_pro2.engine", "./docker/launch.sh -m depthpro2"),
+    ("Depth Pro 2 B (08)", paths.MODELS / "depth_pro2/b_384x672/depth_pro2.engine", "./docker/launch.sh -m depthpro2"),
+    ("SAM2 large    (10)", paths.MODELS / "sam2/large/image_encoder.plan", "./docker/launch.sh -m sam2"),
     ("SAM3 plans    (09)", paths.TRITON_REPO / "sam3_decoder/1/model.plan", "HF_TOKEN=... ./docker/launch.sh -m sam3"),
 ]
 for label, p, hint in models:

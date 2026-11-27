@@ -14,7 +14,10 @@ PyTorch checkpoint ──export──▶ ONNX ──TensorRT builder──▶ en
 | YOLO26 | `export_yolo26.sh` | `models/yolo26/yolo26.onnx` (26x) | `models/yolo26/*.engine` (05) / `triton/model_repo/yolo26/1/model.plan` (06) | nvinfer on first run / `trtexec` |
 | RF-DETR | `export_rfdetr.sh` | `models/rfdetr/rfdetr_large.onnx` | `triton/model_repo/rfdetr/1/model.plan` | `trtexec` |
 | Depth Anything V2 | `export_depth_anything.sh` | `models/depth_anything_v2/depth_anything_v2.onnx` | `models/depth_anything_v2/*.engine` | nvinfer on first run |
+| Depth Pro | `setup_depth_pro.sh` (download + **ONNX surgery**, no export) | `models/depth_pro/onnx/depth_pro.onnx` (+ `model.onnx_data`) | `models/depth_pro/onnx/*.engine` | nvinfer on first run |
+| Depth Pro 2 S/B | `setup_depth_pro2.sh` (download + output surgery) | `models/depth_pro2/<size>_<res>/depth_pro2.onnx` | `.../depth_pro2.engine` | **`trtexec --stronglyTyped`** |
 | SAM3 | `setup_sam3.sh` | (temporary) | `triton/model_repo/sam3_*/1/*.plan` | `trtexec` |
+| SAM2.1 ×4 sizes | `setup_sam2.sh` (+ `sam2_export.py`) | (temporary) | `models/sam2/<size>/{image_encoder,mask_decoder}.plan` | `trtexec` |
 
 ## Export checklist (for any new model)
 
@@ -47,5 +50,6 @@ PyTorch checkpoint ──export──▶ ONNX ──TensorRT builder──▶ en
 | YOLO26 output `[B,84,8400]` | exported the one-to-many head → `nms=False` |
 | `setDimensions ... negative` in nvinfer | dynamic H/W → set `infer-dims` |
 | engine builds every run | `model-engine-file` name doesn't match (batch/precision) or `models/` not writable |
-| FP16 output garbage / NaN | some transformer ops overflow in FP16 → try `network-mode: 0`, or keep sensitive layers FP32 |
+| FP16 output garbage / NaN | decomposed LayerNorm (opset < 17) overflows in FP16 → fuse it into `LayerNormalization` (see `depth_pro_onnx.py`); graphs with hand-placed FP32 blocks → `trtexec --stronglyTyped` (Depth Pro 2); else `network-mode: 0` |
+| export ignores `dynamic_axes` on new torch | torch ≥ 2.9 defaults to the dynamo exporter → pass `dynamo=False` (see `sam2_export.py`) |
 | Triton: "model expects shape X but config says Y" | `config.pbtxt` dims ≠ plan; read the error, fix the config |

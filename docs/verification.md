@@ -17,6 +17,11 @@ This course was written on a machine **without an NVIDIA GPU**. Everything that 
 | **Depth Anything V2** export | transformers 5.24, CPU; ONNX vs torch rel. error 1.5e-5; dynamic batch; near > far semantics |
 | `paint_depth()` / `paint_masks()` | CPU tests with **strided** frames (pitch padding untouched) |
 | Triton Python steps (RF-DETR, SAM3) | `triton/tests/test_python_models.py` |
+| **Depth Pro** (v1) ONNX surgery | 147 LayerNorm chains fused, input fixed, outputs renamed; onnxruntime CPU: edited vs original graph **bit-identical** (rel. error 0.0); output is metres (2.1–17.7 m on a street photo) |
+| **Depth Pro 2** S | `auto_s_fp16` 384×672: output surgery identical (`array_equal`); FP16 graph vs FP32 focal + S graph AbsRel 6e-4; preprocessing = RGB/255 confirmed from the exporter's runtime |
+| `test_depth_model.py` | ran end-to-end on CPU (onnxruntime backend) for Depth Anything V2 and Depth Pro 2 S: stats, focal/FOV, PNG, bench. The TensorRT backend needs a GPU |
+| **SAM2** chain (lesson 10) | SAM2.1-tiny exported on CPU with torch 2.15 via `sam2_export.py` (dynamic box axis kept); RF-DETR Large → packed boxes → `boxes_to_prompts` → encoder → replicator → decoder → `paint_masks`: 94–99% of each mask inside its box, IoU 0.80–0.96 |
+| SAM2 box packer (C++) | compiled against the 9.2 `nvdsinferserver` headers, exports `CreateInferServerCustomProcess` |
 | SAM3 exporter | `jamjamjon/usls` pinned commit, arguments and tensor names read from source; configs match the 1008 pipeline of `sam3-deepstream-app` |
 | Python syntax / shell scripts | `py_compile` on every file, `bash -n` + `shellcheck` on every script |
 
@@ -32,7 +37,10 @@ This course was written on a machine **without an NVIDIA GPU**. Everything that 
 - [ ] 06 C API and `--grpc` both work; `curl` endpoints answer
 - [ ] 07 ensemble loads (`strict_model_config`: dims `[300,4]`/`[300,91]` match the plan)
 - [ ] 08 split/blend/depth modes; FP16 depth looks sane (else `network-mode: 0`)
+- [ ] 08 `-m depthpro` engine build in FP16 gives sane depth (`test_depth_model.py --model depthpro --compare`)
+- [ ] 08 `-m depthpro2` builds all 4 engines; `--compare` says OK for each; app runs `--size s` and `--size b`
 - [ ] 09 SAM3 builds at 1008; typing a prompt changes masks within a second
+- [ ] 10 `-m sam2` builds all 4 sizes; `--sam2 tiny` and `--sam2 large` both run; mask colours match box colours; `--classes person` limits masks
 - [ ] Ctrl-C on 06/07/09 exits cleanly (no *Non-graceful termination*)
 - [ ] Jetson: 01–05 on Orin and Thor
 

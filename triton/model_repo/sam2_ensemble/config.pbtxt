@@ -1,0 +1,64 @@
+# SAM2 as ONE model for DeepStream (lesson 10):
+#   inputs : original_image [3,720,1280] uint8  (the frame)
+#            input_box      [256,6]  float      (the detector's boxes, packed by parsers/nvdsinferserver_sam2_boxes.cpp)
+#   outputs: masks [N,1,256,256] logits · iou [N,1] · object_ids [N,1]
+#
+#  original_image, input_box ─▶ sam2_preprocess ─┬─ image_1024 ─▶ sam2_image_encoder ─▶ pix_feat ─▶ sam2_embedding_replicator ─┐
+#                                                ├─ point_coords, point_labels ──────────────────────────────────────────────────┤
+#                                                │                 high_res_feat0/1 ──────────────────────────────────────────────┴▶ sam2_mask_decoder ─▶ masks, iou
+#                                                └─ object_ids ─────────────────────────────────────────────────────────────────────▶ (passed through)
+name: "sam2_ensemble"
+platform: "ensemble"
+max_batch_size: 0
+
+input [
+  { name: "original_image" data_type: TYPE_UINT8 dims: [ 3, 720, 1280 ] },
+  { name: "input_box"      data_type: TYPE_FP32  dims: [ 256, 6 ] }
+]
+output [
+  { name: "masks"      data_type: TYPE_FP32 dims: [ -1, 1, 256, 256 ] },
+  { name: "iou"        data_type: TYPE_FP32 dims: [ -1, 1 ] },
+  { name: "object_ids" data_type: TYPE_FP32 dims: [ -1, 1 ] }
+]
+
+ensemble_scheduling {
+  step [
+    {
+      model_name: "sam2_preprocess"
+      model_version: -1
+      input_map  { key: "original_image" value: "original_image" }
+      input_map  { key: "input_box"      value: "input_box" }
+      output_map { key: "image_1024"     value: "image_1024" }
+      output_map { key: "point_coords"   value: "point_coords" }
+      output_map { key: "point_labels"   value: "point_labels" }
+      output_map { key: "num_boxes"      value: "num_boxes" }
+      output_map { key: "object_ids"     value: "object_ids" }
+    },
+    {
+      model_name: "sam2_image_encoder"
+      model_version: -1
+      input_map  { key: "image"          value: "image_1024" }
+      output_map { key: "pix_feat"       value: "pix_feat" }
+      output_map { key: "high_res_feat0" value: "high_res_feat0" }
+      output_map { key: "high_res_feat1" value: "high_res_feat1" }
+    },
+    {
+      model_name: "sam2_embedding_replicator"
+      model_version: -1
+      input_map  { key: "pix_feat"    value: "pix_feat" }
+      input_map  { key: "num_boxes"   value: "num_boxes" }
+      output_map { key: "image_embed" value: "image_embed" }
+    },
+    {
+      model_name: "sam2_mask_decoder"
+      model_version: -1
+      input_map  { key: "point_coords"     value: "point_coords" }
+      input_map  { key: "point_labels"     value: "point_labels" }
+      input_map  { key: "image_embed"      value: "image_embed" }
+      input_map  { key: "high_res_feats_0" value: "high_res_feat0" }
+      input_map  { key: "high_res_feats_1" value: "high_res_feat1" }
+      output_map { key: "pred_mask"        value: "masks" }
+      output_map { key: "iou"              value: "iou" }
+    }
+  ]
+}

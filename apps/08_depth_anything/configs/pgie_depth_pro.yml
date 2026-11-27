@@ -1,0 +1,27 @@
+# nvinfer configuration — Apple Depth Pro (metric depth + focal length).
+# Prepare:  ./docker/launch.sh -m depthpro
+#
+# depth_pro.onnx is the onnx-community graph after our surgery
+# (docker/scripts/depth_pro_onnx.py): LayerNorms fused for FP16, input fixed at
+# 1536x1536, outputs renamed to "depth" [1,1536,1536] (metres) + "focal_px" [1].
+# Its 3.8 GB of weights stay in model.onnx_data in the SAME folder — TensorRT's
+# ONNX parser finds them next to the graph.
+
+property:
+  gpu-id: 0
+  onnx-file: /workspace/models/depth_pro/onnx/depth_pro.onnx
+  model-engine-file: /workspace/models/depth_pro/onnx/depth_pro.onnx_b1_gpu0_fp16.engine
+  network-mode: 2                    # FP16 (if the depth looks wrong, compare with 0 = FP32)
+  batch-size: 1
+  workspace-size: 8192               # MB: a big ViT at 1536x1536 needs room for fast tactics
+
+  # Depth Pro wants RGB scaled to [-1, 1]:  y = (x - 127.5) / 127.5
+  # nvinfer computes y = net-scale-factor * (x - offset)  -> exact, no Python step needed
+  net-scale-factor: 0.00784313725490196    # 1/127.5
+  offsets: 127.5;127.5;127.5
+  model-color-format: 0
+  maintain-aspect-ratio: 0                 # Depth Pro itself squashes any image to 1536x1536
+
+  network-type: 100                  # "other": attach raw tensors, no parsing
+  output-tensor-meta: 1
+  gie-unique-id: 1

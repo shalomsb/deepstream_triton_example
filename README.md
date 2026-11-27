@@ -26,10 +26,11 @@ Every lesson is one small, heavily-commented `app.py`, written in **pyservicemak
 | 05 | [YOLO26 with nvinfer](apps/05_yolo26_nvinfer/README.md) | your own detector | `.pt → ONNX → TRT`, letterbox, **C++ bbox parser**, NMS-free heads |
 | 06 | [YOLO26 through Triton](apps/06_yolo26_triton/README.md) | same model, served | `nvinferserver`, model repo, **C API vs gRPC**, `curl` Triton |
 | 07 | [RF-DETR ensemble](apps/07_rfdetr_triton_ensemble/README.md) | transformer detector | **Triton ensembles**, Python backend + **DLPack**, COCO-80 vs 91 |
-| 08 | [Depth Anything V2](apps/08_depth_anything/README.md) | live depth map | dense outputs, **GPU pixel access** (`BufferOperator`), bake preprocessing into ONNX |
+| 08 | [Depth: Depth Anything V2 · Depth Pro · Depth Pro 2](apps/08_depth_anything/README.md) | live depth map, in metres | dense outputs, **GPU pixel access** (`BufferOperator`), **ONNX surgery**, `--stronglyTyped` engines, a standalone model tester |
 | 09 | [SAM3 by text prompt](apps/09_sam3_text_prompt/README.md) | "segment the red car" | 5-step ensemble, cached text encoder, runtime control, instance masks |
+| 10 | [RF-DETR Large → SAM2](apps/10_rfdetr_sam2/README.md) | a mask for every tracked object | **two-stage pipeline**, C++ `IInferCustomProcessor` feeds boxes to SAM2, all 4 SAM2 sizes |
 
-Lessons 01–04 need nothing but the image. 05–09 need `./docker/launch.sh -m <model>` once.
+Lessons 01–04 need nothing but the image. 05–10 need `./docker/launch.sh -m <model>` once (`all` covers 05–08; `depthpro`, `depthpro2`, `sam2`, `sam3` are opt-in downloads).
 
 ### Phase 2 and beyond
 
@@ -55,7 +56,7 @@ git clone <this repo> && cd deepstream-triton-academy
 | Command | What it does |
 |---|---|
 | `./docker/launch.sh -b` | build the image (`DS_VERSION=9.2` for DeepStream 9.2) |
-| `./docker/launch.sh -m [all\|parsers\|yolo26\|rfdetr\|depth\|sam3]` | prepare models: `.pt` → ONNX → TensorRT, each into the right folder |
+| `./docker/launch.sh -m [all\|parsers\|yolo26\|rfdetr\|depth\|depthpro\|depthpro2\|sam2\|sam3]` | prepare models: `.pt` → ONNX → TensorRT, each into the right folder |
 | `./docker/launch.sh -r <app.py> [args]` | run a lesson |
 | `./docker/launch.sh -d` | dev shell inside the container (repo at `/workspace`) |
 | `./docker/launch.sh -s <model ...>` | standalone Triton server on the same model repo (HTTP 8000, gRPC 8001, metrics 8002) |
@@ -112,7 +113,7 @@ deepstream-triton-academy/
 | DeepStream | **9.1** `nvcr.io/nvidia/deepstream:9.1-triton-multiarch` | **9.2** `DS_VERSION=9.2` → `ghcr.io/nvidia/deepstream:9.2-triton-multiarch` |
 | CUDA / TensorRT / Triton | 13.2 / 10.16 / 26.03 | same in 9.2 |
 | Python API | pyservicemaker (ships in the image) | |
-| Default models | YOLO26**x**, RF-DETR **Large** (704²), Depth Anything V2 Small, SAM3 (1008²) | `YOLO26_SIZE=n\|s\|m\|l`, see each lesson |
+| Default models | YOLO26**x**, RF-DETR **Large** (704²), Depth Anything V2 Small, **Depth Pro** (1536²), **Depth Pro 2** S/B, SAM3 (1008²), **SAM2.1** tiny→large | `YOLO26_SIZE=n\|s\|m\|l`, see each lesson |
 | Platforms | x86 dGPU (Turing → Blackwell) | Jetson Orin / Thor with JetPack 7.2 (per-lesson notes) |
 
 The code uses only pyservicemaker APIs present in both 9.1 and 9.2. API details were checked against NVIDIA's open-source DeepStream 9.2 tree; see [docs/verification.md](docs/verification.md).

@@ -5,7 +5,7 @@
 #
 #   ./docker/launch.sh -b                       build the Docker image
 #   ./docker/launch.sh -m [target ...]          prepare models: .pt -> ONNX -> engine
-#                                               targets: all parsers yolo26 rfdetr depth sam3
+#                                               targets: all parsers yolo26 rfdetr depth depthpro depthpro2 sam2 sam3
 #   ./docker/launch.sh -r <app.py> [args ...]   run a lesson app
 #   ./docker/launch.sh -d                       interactive dev shell in the container
 #   ./docker/launch.sh -s [model ...]           standalone Triton server (HTTP 8000 / gRPC 8001)
@@ -63,6 +63,9 @@ run_container() {
         -e YOLO26_SIZE="${YOLO26_SIZE:-}" \
         -e DEPTH_VARIANT="${DEPTH_VARIANT:-}" \
         -e DEPTH_SIZE="${DEPTH_SIZE:-}" \
+        -e DEPTH_PRO2_SIZES="${DEPTH_PRO2_SIZES:-}" \
+        -e DEPTH_PRO2_RES="${DEPTH_PRO2_RES:-}" \
+        -e SAM2_SIZES="${SAM2_SIZES:-}" \
         -e FORCE="${FORCE:-}" \
         -v /tmp/.X11-unix:/tmp/.X11-unix \
         -v /dev:/dev \

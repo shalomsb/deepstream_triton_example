@@ -25,7 +25,7 @@ Everything runs in Docker, so the host only needs a driver, Docker and the NVIDI
 |---|---|---|---|---|
 | Hardware decode (H.265) | 1×4K60 / 5×1080p60 | 1×8K30 / 9×1080p60 | up to 11×1080p60 | 2× NVDEC (T5000) |
 | Hardware encode | none | yes | yes | yes (no AV1) |
-| Suggested starting models | YOLO26n, depth 392×700 | YOLO26s | YOLO26m, RF-DETR | everything incl. SAM3 |
+| Suggested starting models | YOLO26n, depth 392×700 | YOLO26s | YOLO26m, RF-DETR | everything incl. SAM3, Depth Pro |
 
 ## Choosing the DeepStream version
 

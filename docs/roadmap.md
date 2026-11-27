@@ -1,18 +1,18 @@
 # Roadmap
 
-Phase 1 (lessons 00–09) covers the core loop: **sources → batch → infer → track → draw → output**, with nvinfer, Triton, ensembles, dense outputs and promptable segmentation.
+Phase 1 (lessons 00–10) covers the core loop: **sources → batch → infer → track → draw → output**, with nvinfer, Triton, ensembles, dense outputs, promptable segmentation and a two-stage detector → segmenter pipeline.
 
 ## Phase 2: analytics and composition (proposed)
 
 | # | Lesson | New ideas |
 |---|---|---|
-| 10 | Secondary classifier (vehicle make / colour) | SGIE, `process-mode: 2`, `operate-on-gie-id`, classifier meta |
-| 11 | Lines and zones | `Flow.analyze()` / nvdsanalytics: line crossing, ROI counts, direction |
-| 12 | How far is it? (YOLO26 + metric depth) | two PGIEs on one frame, combining object + dense meta |
-| 13 | Events to Kafka / MQTT | `Flow.publish()`, nvmsgconv schemas, event metadata |
-| 14 | Track anything SAM3 finds | SAM3 boxes → C++ parser path → NvDCF; mask tracking |
-| 15 | Smart recording | record N seconds around an event |
-| 16 | Pose / segmentation models | instance masks via nvinfer `network-type: 3` |
+| 11 | Secondary classifier, classic per-object SGIE (vehicle make / colour) | SGIE, `process-mode: 2`, `operate-on-gie-id`, classifier meta |
+| 12 | Lines and zones | `Flow.analyze()` / nvdsanalytics: line crossing, ROI counts, direction |
+| 13 | How far is it? (detector + Depth Pro 2 metric depth) | two PGIEs on one frame, combining object + dense meta |
+| 14 | Events to Kafka / MQTT | `Flow.publish()`, nvmsgconv schemas, event metadata |
+| 15 | Track anything SAM3 finds | SAM3 boxes → C++ parser path → NvDCF; mask tracking |
+| 16 | Smart recording | record N seconds around an event |
+| 17 | Pose / segmentation models | instance masks via nvinfer `network-type: 3` |
 
 ## Phase 3: production
 

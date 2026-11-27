@@ -25,12 +25,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import torch  # noqa: E402
-import torch.nn.functional as F  # noqa: E402
 from pyservicemaker import BufferOperator, Flow, Pipeline, Probe  # noqa: E402
 
 from common.cli import build_parser, finalize, mux_kwargs  # noqa: E402
 from common.draw import Overlay, set_label, style_box  # noqa: E402
 from common.flow_ext import to_rgb  # noqa: E402
+from common.masks import paint_masks  # noqa: E402
 from common.outputs import add_output  # noqa: E402
 from common.paths import OUT, TRITON_REPO, require  # noqa: E402
 from common.runner import run  # noqa: E402
@@ -38,12 +38,6 @@ from common.tensors import output_layers, to_torch  # noqa: E402
 
 CONFIG = Path(__file__).parent / "configs" / "infer_sam3.txt"
 CONTROL = OUT / "sam3_control.json"     # read by the Triton Python steps (default path there too)
-
-# 12 vivid colours for instances (uint8 RGB)
-PALETTE = torch.tensor([[230, 25, 75], [60, 180, 75], [255, 225, 25], [0, 130, 200], [245, 130, 48],
-                        [145, 30, 180], [70, 240, 240], [240, 50, 230], [210, 245, 60], [250, 190, 212],
-                        [0, 128, 128], [220, 190, 255]], dtype=torch.float32)
-
 
 def write_control(prompt: str, threshold: float):
     CONTROL.parent.mkdir(parents=True, exist_ok=True)
@@ -57,23 +51,6 @@ def read_control() -> dict:
         return json.loads(CONTROL.read_text())
     except (OSError, ValueError):
         return {}
-
-
-def paint_masks(rgb, mask_logits, alpha=0.5):
-    """Blend K instance masks into rgb [H,W,3] uint8, in place. Pure torch -> testable on CPU.
-
-    mask_logits [K, h, w] cover the whole (squashed) model input, so a plain
-    resize maps them onto the frame. logit > 0  <=>  probability > 0.5.
-    """
-    H, W = rgb.shape[:2]
-    K = mask_logits.shape[0]
-    m = F.interpolate(mask_logits[None].float(), size=(H, W), mode="bilinear", align_corners=False)[0] > 0
-    covered = m.any(0)                                                     # [H, W]
-    owner = (m.float() * torch.arange(1, K + 1, device=m.device).view(K, 1, 1)).argmax(0)
-    colour = PALETTE.to(rgb.device)[owner % len(PALETTE)]                   # [H, W, 3]
-    blended = (rgb.float() * (1 - alpha) + colour * alpha).to(torch.uint8)
-    rgb.copy_(torch.where(covered[..., None], blended, rgb))
-    return m
 
 
 class SamOverlay(BufferOperator):

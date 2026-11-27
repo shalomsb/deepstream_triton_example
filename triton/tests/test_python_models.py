@@ -70,8 +70,31 @@ def test_sam3_postprocess():
     print("sam3_postprocess: ok")
 
 
+def test_sam2_preprocess():
+    pre = load("sam2_preprocess")
+    boxes = torch.full((256, 6), -1.0)                          # what the C++ packer sends
+    boxes[0] = torch.tensor([640.0, 360.0, 1280.0, 720.0, 7.0, 1.0])   # bottom-right quarter, track 7
+    coords, labels, num, ids = pre.boxes_to_prompts(boxes, 720, 1280)
+    assert coords.shape == (1, 2, 2) and int(num) == 1 and float(ids[0, 0]) == 7.0
+    assert torch.allclose(coords[0], torch.tensor([[512.0, 512.0], [1024.0, 1024.0]])), "frame -> 1024 space"
+    assert labels.tolist() == [[2.0, 3.0]], "SAM box = corner points labelled 2 and 3"
+    coords, labels, num, ids = pre.boxes_to_prompts(torch.full((256, 6), -1.0), 720, 1280)
+    assert int(num) == 1 and float(ids[0, 0]) == -1.0, "no boxes -> one dummy prompt with id -1"
+    img = pre.preprocess_image(torch.zeros(3, 720, 1280, dtype=torch.uint8))
+    assert img.shape == (1, 3, 1024, 1024)
+    print("sam2_preprocess: ok")
+
+
+def test_sam2_replicator():
+    rep = load("sam2_embedding_replicator")
+    assert rep.replicate(torch.rand(1, 256, 64, 64), 5).shape == (5, 256, 64, 64)
+    print("sam2_embedding_replicator: ok")
+
+
 if __name__ == "__main__":
     test_rfdetr_postprocess()
     test_rfdetr_preprocess()
     test_sam3_preprocess()
     test_sam3_postprocess()
+    test_sam2_preprocess()
+    test_sam2_replicator()

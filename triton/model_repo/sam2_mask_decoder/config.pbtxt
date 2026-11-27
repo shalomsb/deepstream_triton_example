@@ -1,0 +1,20 @@
+# SAM2 step 4: prompt decoder (TensorRT), N boxes in ONE call (profile 1..64).
+# 1/model.plan -> models/sam2/<size>/mask_decoder.plan (symlink, see sam2_image_encoder).
+name: "sam2_mask_decoder"
+platform: "tensorrt_plan"
+max_batch_size: 0
+input [
+  { name: "point_coords"     data_type: TYPE_FP32 dims: [ -1, 2, 2 ] },
+  { name: "point_labels"     data_type: TYPE_FP32 dims: [ -1, 2 ] },
+  { name: "image_embed"      data_type: TYPE_FP32 dims: [ -1, 256, 64, 64 ] },
+  { name: "high_res_feats_0" data_type: TYPE_FP32 dims: [ 1, 32, 256, 256 ] },
+  { name: "high_res_feats_1" data_type: TYPE_FP32 dims: [ 1, 64, 128, 128 ] }
+]
+output [
+  { name: "pred_mask"    data_type: TYPE_FP32 dims: [ -1, 1, 256, 256 ] },   # mask logits, whole 1024x1024 image
+  { name: "iou"          data_type: TYPE_FP32 dims: [ -1, 1 ] },             # predicted mask quality
+  { name: "obj_ptr"      data_type: TYPE_FP32 dims: [ -1, 256 ] },           # video tracking only
+  { name: "mask_for_mem" data_type: TYPE_FP32 dims: [ -1, 1, 1024, 1024 ] }, # video tracking only
+  { name: "occ_logit"    data_type: TYPE_FP32 dims: [ -1, 1 ] }              # video tracking only
+]
+instance_group [ { count: 1  kind: KIND_GPU  gpus: [ 0 ] } ]
